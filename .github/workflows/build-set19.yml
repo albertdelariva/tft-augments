@@ -1,0 +1,126 @@
+name: Build Set 19 reference data
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build-set19.yml'
+permissions:
+  contents: read
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch and validate current sources
+        shell: bash
+        run: |
+          python -m pip install --quiet beautifulsoup4 requests
+          python - <<'PY'
+          import json, re, unicodedata, requests
+          from collections import defaultdict, Counter
+          from bs4 import BeautifulSoup
+          from urllib.parse import quote
+          from difflib import SequenceMatcher
+          headers={'User-Agent':'Mozilla/5.0 (personal noncommercial TFT reference)'}
+          def get(url):
+              r=requests.get(url,headers=headers,timeout=25)
+              r.raise_for_status()
+              return r
+          def norm(s):
+              return re.sub(r'[^\w+]', '', unicodedata.normalize('NFKC', str(s)).casefold())
+          def clean(s):
+              return ' '.join(BeautifulSoup(str(s or '').replace('<br>',' ').replace('<br/>',' '),'html.parser').get_text(' ',strip=True).split())
+          def page(url):
+              return BeautifulSoup(get(url).text,'html.parser')
+          base='https://ddragon.leagueoflegends.com/cdn/16.23.1'
+          source=get(base+'/data/en_US/tft-augments.json').json()
+          raw=source['data']
+          print('Riot version',source.get('version'),'raw entries',len(raw))
+          assert len(raw)>250
+          roster=defaultdict(set)
+          reference=page('https://tft.ninja/sets/19/augments')
+          assert 'Set 19' in reference.get_text(' ',strip=True)[:3000]
+          tier=None
+          for h in reference.find_all(['h2','h3']):
+              if h.name=='h2':
+                  m=re.search(r'(Silver|Gold|Prismatic)\s+augments',h.get_text(' ',strip=True),re.I)
+                  tier=m.group(1).title() if m else None
+              elif tier:
+                  name=h.get_text(' ',strip=True)
+                  if name: roster[norm(name)].add(tier)
+          print('Roster reference names:',len(roster))
+          assert len(roster)>=250
+          meta=defaultdict(list)
+          for tier,slug in [('Silver','silver'),('Gold','gold'),('Prismatic','prism')]:
+              try:
+                  doc=page('https://tftguide.org/en/augments/'+slug)
+                  title=doc.find('h1')
+                  if not title or not re.search(r'Set\s*19',title.get_text(' ',strip=True),re.I):
+                      print('Ignoring stale rank source:',tier)
+                      continue
+                  for img in doc.find_all('img',alt=True):
+                      name=img['alt'].strip()
+                      k=norm(name)
+                      if k not in roster: continue
+                      for parent in list(img.parents)[:7]:
+                          parts=list(parent.stripped_strings)
+                          if len(parts)>35 or len(' '.join(parts))>1500: break
+                          if not any(norm(x)==k for x in parts): continue
+                          ranks=[x for x in parts if x in ['S','A','B','C','D','E','F']]
+                          rounds=[x for x in ['2-1','3-2','4-2'] if re.search(r'(?<!\d)'+x+r'(?!\d)',' '.join(parts))]
+                          if len(ranks)==1:
+                              meta[(k,tier)].append({'rank':ranks[0],'rounds':rounds})
+                              break
+                  print('Rank coverage',tier,sum(1 for k,t in meta if t==tier))
+              except Exception as e:
+                  print('Optional rank source failed',tier,str(e))
+          stage=defaultdict(set)
+          try:
+              doc=page('https://tft-boost.net/tierlist/augments')
+              if 'Set 19' not in doc.get_text(' ',strip=True)[:5000]:
+                  raise ValueError('Stage list is not Set 19')
+              for tr in doc.find_all('tr'):
+                  cells=tr.find_all('td',recursive=False)
+                  if len(cells)<3: continue
+                  k=norm(cells[0].get_text(' ',strip=True))
+                  m=re.search(r'\b(Silver|Gold|Prismatic)\b',cells[1].get_text(' ',strip=True),re.I)
+                  if not m or k not in roster: continue
+                  for s in ['2-1','3-2','4-2']:
+                      if s in cells[2].get_text(' ',strip=True): stage[(k,m.group(1).title())].add(s)
+              print('Stage coverage',len(stage))
+          except Exception as e: print('Optional stage source failed:',str(e))
+          out=[]
+          seen=set()
+          for v in raw.values():
+              name=str(v.get('name') or '').strip()
+              desc=clean(v.get('description') or v.get('desc'))
+              if not name or not desc: continue
+              k=norm(name)
+              tiers=roster.get(k,set())
+              if not tiers:
+                  # A legacy suffix may differ from the current display name.
+                  if name.endswith(' I'): tiers=roster.get(norm(name[:-2]),set())
+                  else: tiers=roster.get(norm(name+' I'),set())
+              if not tiers: continue
+              t=str(v.get('tier') or v.get('rarity') or '').title()
+              if t not in tiers: t=next(iter(tiers)) if len(tiers)==1 else 'Unknown'
+              im=v.get('image') or {}
+              icon=base+'/img/'+im.get('group','tft-augment')+'/'+quote(im['full']) if im.get('full') else ''
+              refs=meta.get((k,t),[])
+              ranks={x['rank'] for x in refs}
+              rounds=set(stage.get((k,t),set()))
+              if not rounds:
+                  for x in refs: rounds.update(x['rounds'])
+              key=(name,t,desc)
+              if key in seen: continue
+              seen.add(key)
+              out.append({'id':str(v.get('id') or name),'name':name,'description':desc,'tier':t,'rank':next(iter(ranks)) if len(ranks)==1 else 'Unranked','appears':','.join(s for s in ['2-1','3-2','4-2'] if s in rounds),'iconUrl':icon})
+          print('ROWS',len(out),'TIERS',dict(Counter(x['tier'] for x in out)),'RANKED',sum(x['rank']!='Unranked' for x in out),'ROUNDS',sum(bool(x['appears']) for x in out))
+          assert len(out)>=300, 'Not enough verified Set 19 roster matches'
+          assert any(x['name']=='Axe Crescendo' for x in out)
+          assert any(x['name']=='Heartsteel Prismatic Tour' for x in out)
+          for i,x in enumerate(out):
+              x['id'] += ':'+str(i)
+              print('SET19_ROW '+json.dumps(x,ensure_ascii=True,separators=(',',':')))
+          print('SET19_COMPLETE '+str(len(out)))
+          PY
