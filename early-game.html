@@ -310,8 +310,62 @@ body.inspecting #inspect-mode{background:#1b534a;color:var(--accent);border-colo
  .panel-head{min-height:24px;padding-top:3px;padding-bottom:3px}
  .shop-toolbar button{min-height:36px}
 }
+
+/* Fit the primary workspace even when the browser toolbar reduces the viewport. */
+@media(max-width:760px){
+ .brand{max-width:none;white-space:nowrap;font-size:13px}
+ .brand strong{font-weight:840}
+ header{min-height:44px;padding-top:max(4px,env(safe-area-inset-top));padding-bottom:4px}
+ .overview>.metric:not(:nth-child(2)):not(.round-control){padding:4px 5px}
+ .overview>.metric:not(:nth-child(2)):not(.round-control) small{line-height:11px;margin:0 0 2px}
+ .overview>.metric:not(:nth-child(2)):not(.round-control) b{font-size:19px;line-height:20px;display:inline-block}
+ .overview>.metric:nth-child(4) .sub,.overview>.metric:nth-child(5) .sub{display:none}
+ .overview>.metric:first-child .sub{font-size:9px;line-height:11px;margin-top:1px}
+ .overview>.metric .mini-progress{margin-top:3px}
+ .timeline{margin-bottom:3px}
+ .timeline .status{font-size:10px;line-height:14px;min-height:14px}
+ .main{gap:4px}
+ .panel-head{padding:3px 6px;min-height:22px}
+ #team-panel .panel-head small{font-size:9px}
+ .lineup{padding:0 6px 4px}
+ .traits-panel{display:flex;align-items:center;gap:3px}
+ .traits-panel .panel-head{padding:3px 5px;flex-shrink:0;gap:3px;display:grid;grid-template-columns:1fr}
+ .traits-panel .panel-head h2{font-size:12px}
+ .traits-panel .panel-head .right{margin:0;justify-content:flex-start}
+ .traits-panel #active-count{font-size:9px;padding:2px 3px}
+ .traits-panel .panel-head button.small{padding:3px 5px;min-height:25px;font-size:10px}
+ .traits{flex:1;min-width:0;padding:4px 3px;gap:3px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-height:none}
+ .trait-row{min-height:34px;padding:4px 6px}
+ #shop-panel .panel-head{min-height:23px}
+ #shop-panel #adjust{display:none}
+ .shop-toolbar{margin-bottom:4px}
+ #items-panel{display:flex;align-items:center}
+ #items-panel .panel-head{flex:0 0 auto;display:grid;gap:3px}
+ #items-panel h2{white-space:nowrap}
+ #items-panel #item-count{display:none}
+ #items-panel #cancelitem{font-size:10px;max-width:65px;white-space:normal;min-height:25px;padding:3px}
+ .item-panel{flex:1;min-width:0;padding:3px 6px 3px 1px;min-height:43px}
+ #loot-panel{display:flex;align-items:center}
+ #loot-panel .panel-head{flex:0 0 auto;display:grid;gap:2px}
+ #loot-panel h2{font-size:12px;white-space:nowrap}
+ #loot-meta{display:none}
+ #loot-history{min-height:23px;padding:3px 5px;text-align:left;background:#243446;border-color:#485c6f}
+ #loot{flex:1;min-width:0;padding:3px 5px 3px 0;min-height:31px}
+ .footer{padding-bottom:3px}
+}
+@media(max-width:760px) and (max-height:700px){
+ .overview{gap:3px;margin-bottom:2px}
+ .panel-head{min-height:21px;padding:2px 6px}
+ #team-panel .panel-head small{display:none}
+ .lineup{padding-bottom:3px}
+ .unit-row{min-height:53px}
+ .board .unit,.board .empty-slot,.bench .unit,.bench .empty-slot{height:53px;min-height:53px}
+ .unit-row .portrait,.bench .portrait{height:34px}
+ .shop-card,.shop-empty{height:91px;min-height:91px}
+ .shop-toolbar button{min-height:35px}
+}
 </style></head>
-<body><header><div class="brand">Opening Practice <span>SET 19 · PATCH 19.2B</span></div><nav class="links"><a href="handbook.html">Study handbook</a><a href="handbook.html#flow">Live flow selector</a></nav><div class="header-actions"><button data-act="images" id="images">Images: On</button><button data-act="undo" id="undo">Undo</button><button data-act="inspect-mode" id="inspect-mode" aria-pressed="false" title="Inspect champions without buying or moving them">Info</button><button data-act="reset" class="desktop-action">New run</button><button data-act="replay" class="desktop-action" title="Start again with the same random seed">Replay</button><button data-act="menu" class="mobile-action" aria-label="More options">Menu</button></div></header>
+<body><header><div class="brand"><strong class="desktop-hint">Opening Practice</strong><strong class="mobile-hint">TFT Practice</strong> <span>SET 19 · PATCH 19.2B</span></div><nav class="links"><a href="handbook.html">Study handbook</a><a href="handbook.html#flow">Live flow selector</a></nav><div class="header-actions"><button data-act="images" id="images">Images: On</button><button data-act="undo" id="undo">Undo</button><button data-act="inspect-mode" id="inspect-mode" aria-pressed="false" title="Inspect champions without buying or moving them">Info</button><button data-act="reset" class="desktop-action">New run</button><button data-act="replay" class="desktop-action" title="Start again with the same random seed">Replay</button><button data-act="menu" class="mobile-action" aria-label="More options">Menu</button></div></header>
 <main class="container">
 <h1 style="position:absolute;left:-10000px">Set 19 Opening Practice</h1>
 <div id="overview" class="overview"></div><div class="timeline" id="timeline"></div><div id="finish" style="margin-bottom:10px" hidden></div>
@@ -322,7 +376,7 @@ body.inspecting #inspect-mode{background:#1b534a;color:var(--accent);border-colo
 <section class="panel" id="items-panel"><div class="panel-head"><h2>Items <span class="badge" id="item-count"></span></h2><button class="small text" id="cancelitem" data-act="cancelitem" hidden>Cancel selection</button></div><div class="item-panel" id="items"></div></section>
 <section class="panel" id="loot-panel"><div class="panel-head"><h2 id="loot-title">Orb loot</h2><span id="loot-meta"></span><button class="small text" id="loot-history" data-act="loot-history" hidden>History</button></div><div id="loot" aria-live="polite"></div></section><div class="foot-log" id="log"></div>
 </div><aside class="right-col">
-<section class="panel traits-panel"><div class="panel-head"><h2>Traits</h2><div class="right"><span class="badge" id="active-count"></span><button class="small mobile-action" data-act="planning">Unlocks &amp; Collab</button></div></div><div class="traits" id="traits"></div></section>
+<section class="panel traits-panel"><div class="panel-head"><h2>Traits</h2><div class="right"><span class="badge" id="active-count"></span><button class="small mobile-action" data-act="planning" aria-label="Unlocks &amp; Collab" title="Unlocks &amp; Collab">Plan</button></div></div><div class="traits" id="traits"></div></section>
 <section class="panel" id="collab-panel"><div class="panel-head"><h2>Collab lineup</h2><small id="collab-num"></small></div><div class="collab-detail" id="collab"></div></section>
 <section class="panel" id="unlocks-panel"><div class="panel-head"><h2>Early unlocks</h2><button class="small text" data-act="allunlocks" id="allunlocks">All</button></div><div class="unlocks" id="unlocks"></div></section>
 </aside></div>
@@ -561,7 +615,7 @@ function lootView(x){return x.loot?.length?x.loot.map(o=>'<div class="orb-group"
 function renderLoot(){
  const records=s.records.filter(x=>x.r.startsWith('1-')),last=records.at(-1);
  $('loot-title').textContent=last?'Loot from '+last.r:'Orb loot';
- $('loot-history').hidden=records.length<2;
+ $('loot-history').hidden=records.length<1;
  $('loot').innerHTML=last?lootView(last):'<span class="muted">First drops arrive after clearing 1-2.</span>';
  $('loot-meta').textContent=last&&last.result!=='start'?last.loot.length+' orb'+(last.loot.length===1?'':'s')+(last.lootGold?' · +'+last.lootGold+'g loot':'')+' · +'+last.gain+'g income':'';
 }
@@ -589,7 +643,7 @@ function renderDialog(){
  }else{
  dlg.innerHTML='<h2>Add external reward</h2><p>Enter a real or imagined encounter, augment or trait reward manually. Ordinary loot and round income are already handled automatically.</p><label class="field">Bonus gold<input id="extra-gold" type="number" min="0" max="100" value="0"></label><label class="field">Free copy<select id="extra-champ"><option value="">None</option>'+Object.keys(D.roster).filter(n=>cost(n)<=4&&(!champ(n).locked||s.unlocked[n])).map(n=>'<option value="'+esc(n)+'">'+esc(n)+' ('+cost(n)+'g)</option>').join('')+'</select></label><label class="field">Item / component<select id="extra-item"><option value="">None</option>'+BASE.concat(Object.keys(D.items),['Remover','Reforger','Lesser Duplicator','Duplicator']).map(k=>'<option value="'+esc(k)+'">'+esc(itemName(k))+'</option>').join('')+'</select></label><div class="choices">'+button('external-add','Apply reward','class="primary"')+button('close','Cancel')+'</div><p id="dialog-error" role="status" style="color:var(--red)"></p>';
  }
- dlg.focus();
+ dlg.focus({preventScroll:true});
 }
 function hideTip(){$('tip').hidden=true}
 function showTip(el,asDialog=false){
