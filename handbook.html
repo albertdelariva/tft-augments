@@ -48,10 +48,12 @@
 @media(max-width:800px){.topactions{gap:5px}.image-mode{padding:7px 8px;font-size:11px}.topstamp{display:none}}
 @media(max-width:560px){.topinner{flex-wrap:wrap;justify-content:space-between;gap:7px}.topnav{order:3;flex:1 0 100%;justify-content:center}.topnav button{flex:1}.topactions{margin-left:auto}.brand span:last-child{display:inline;font-size:12px}.topinner .brand{gap:6px}.image-mode{min-height:29px;padding:5px 8px}}
 
+
+.topnav .labnav{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:9px 13px;border:1px solid #43586b;color:#8ce3ed;border-radius:8px;font-size:13px;font-weight:700;white-space:nowrap}.topnav .labnav:hover{background:#263c49;border-color:#76c6d6}.topnav button{white-space:nowrap}@media(max-width:900px){.topnav .labnav{font-size:12px;padding:7px 8px}}@media(max-width:560px){.topnav .labnav{flex:1;padding:7px 4px;white-space:normal;text-align:center}.topnav button{white-space:normal;padding:7px 4px;font-size:11px}}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="topinner"><div class="brand"><div class="brandmark" aria-hidden="true">T</div><span>Set 19 Playbook</span></div><nav class="topnav" aria-label="Main views"><button class="active" id="study-tab" data-action="view" data-id="study" aria-current="page">Study handbook</button><button id="flow-tab" data-action="view" data-id="flow">Live flow selector</button></nav><div class="topactions"><button id="image-mode" class="image-mode" data-action="image-mode" type="button" aria-pressed="true" aria-label="Show images" title="Show or hide all champion portraits, items, components and emblems"><span class="switch-track" aria-hidden="true"></span><span id="image-mode-label">Images: On</span></button><span class="topstamp">Patch 19.2B · 22 Dec 2026</span></div></div></header>
+<header class="topbar"><div class="topinner"><div class="brand"><div class="brandmark" aria-hidden="true">T</div><span>Set 19 Playbook</span></div><nav class="topnav" aria-label="Main views"><button class="active" id="study-tab" data-action="view" data-id="study" aria-current="page">Study handbook</button><button id="flow-tab" data-action="view" data-id="flow">Live flow selector</button><a class="labnav" href="early-game.html">Early game lab</a></nav><div class="topactions"><button id="image-mode" class="image-mode" data-action="image-mode" type="button" aria-pressed="true" aria-label="Show images" title="Show or hide all champion portraits, items, components and emblems"><span class="switch-track" aria-hidden="true"></span><span id="image-mode-label">Images: On</span></button><span class="topstamp">Patch 19.2B · 22 Dec 2026</span></div></div></header>
 <main>
 <section id="study" class="view">
 <div class="hero"><div><div class="eyebrow">PRISMATIC TOUR · PATCH 19.2B</div><h1>From opener to endgame</h1><p>Learn which early units to hold, which items to slam, and which unlocks to prepare. Then use the live selector to turn your actual shop and items into a playable direction.</p></div><div class="numbers"><div><b>32</b><span>comps</span></div><div><b>12</b><span>openers</span></div><div><b>29</b><span>unlock rules</span></div></div></div>
@@ -497,7 +499,7 @@ document.addEventListener('input',ev=>{
   const k=el.dataset.field;if(el.value==='')return;state[k]=['stage','tempo'].includes(k)?el.value:clamp(Number(el.value),el.min?Number(el.min):0,el.max?Number(el.max):250);renderFlow();
  }else if(el.hasAttribute('data-counter')){if(el.value==='')return;state.counters[el.dataset.counter]=clamp(Number(el.value)||0,0,99999);renderFlow();}
 });
-applyImageMode();applyCatalogMode();renderStudy();renderFlow();
+applyImageMode();applyCatalogMode();renderStudy();renderFlow();if(location.hash==='#flow')setView('flow',false);
 </script>
 </body>
 </html>
